@@ -383,6 +383,18 @@ if [ "$DEV" = 1 ]; then
   /usr/libexec/PlistBuddy -c "Add :LSHasLocalizedDisplayName bool true" "$APP/Contents/Info.plist"
 fi
 
+# Fork addition: the French interface. Localization/fr.lproj/Localizable.strings
+# is built from Localization/fr-part*.txt (python3 Localization/make-strings.py).
+# SwiftUI finds it by itself; FrenchLayer.swift covers menus and alerts.
+if [ -d Localization/fr.lproj ]; then
+  cp -R Localization/fr.lproj "$APP/Contents/Resources/"
+  PLIST_FILE="$APP/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string en" "$PLIST_FILE" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" "$PLIST_FILE"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations: string en" "$PLIST_FILE"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations: string fr" "$PLIST_FILE"
+fi
+
 # Signing. A Developer ID certificate, when there is one, with the hardened
 # runtime Gatekeeper insists on for anything notarised; otherwise ad-hoc,
 # which is enough for the app to run on the machine that built it — and
